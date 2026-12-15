@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import MaxWidthWrapper from './MaxWidthWrapper'
+import DemoNoticeLink from './DemoNoticeLink'
 
 const Footer = () => {
   return (
@@ -21,11 +22,7 @@ const Footer = () => {
                 className='text-sm text-muted-foreground hover:text-gray-600'>
                 Terms
               </Link>
-              <Link
-                href='#'
-                className='text-sm text-muted-foreground hover:text-gray-600'>
-                Privacy Policy
-              </Link>
+              <DemoNoticeLink />
               <Link
                 href='#'
                 className='text-sm text-muted-foreground hover:text-gray-600'>

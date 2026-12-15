@@ -23,3 +23,8 @@ export const DEMO_COPY_FIELDS = [
   { label: 'PLZ', value: DEMO_CUSTOMER.postalCode },
   { label: 'Stadt', value: DEMO_CUSTOMER.city },
 ]
+
+// Contact for deletion requests (GDPR). Set NEXT_PUBLIC_CONTACT_EMAIL on
+// Vercel to show an email address; otherwise the GitHub profile is linked.
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? ''
+export const CONTACT_FALLBACK_URL = 'https://github.com/Taris87'

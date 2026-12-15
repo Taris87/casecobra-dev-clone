@@ -105,7 +105,12 @@ const Page = () => {
               </div>
 
               {isPending ? null : (
-                <p className='text-xs text-zinc-500'>PNG, JPG, JPEG</p>
+                <>
+                  <p className='text-xs text-zinc-500'>PNG, JPG, JPEG</p>
+                  <p className='mt-2 text-xs text-amber-700'>
+                    Bitte keine privaten Fotos oder Bilder von Personen hochladen.
+                  </p>
+                </>
               )}
             </div>
           )}

@@ -2,7 +2,13 @@
 
 import { BASE_PRICE, PRODUCT_PRICES } from '@/config/products'
 import { db } from '@/db'
-import { isStripeTestMode, stripe, TEST_CARD_HINT } from '@/lib/stripe'
+import { getDemoCustomerId } from '@/lib/demo-checkout'
+import {
+  isStripeTestMode,
+  PREFILLED_HINT,
+  stripe,
+  TEST_CARD_HINT,
+} from '@/lib/stripe'
 import { getKindeServerSession } from '@kinde-oss/kinde-auth-nextjs/server'
 import { Order } from '@prisma/client'
 
@@ -74,14 +80,37 @@ export const createCheckoutSession = async ({
     },
   })
 
+  // Demo shop (test mode): open Checkout with a saved test card, name and
+  // address already filled in. Falls back to the plain form if that fails.
+  let demoCustomerId: string | null = null
+  if (isStripeTestMode) {
+    try {
+      const name =
+        [user.given_name, user.family_name].filter(Boolean).join(' ') ||
+        'Demo Kunde'
+      demoCustomerId = await getDemoCustomerId({ email: user.email, name })
+    } catch (err) {
+      console.error('Could not prepare demo customer for Checkout', err)
+    }
+  }
+
   const stripeSession = await stripe.checkout.sessions.create({
     success_url: `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?orderId=${order.id}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${process.env.NEXT_PUBLIC_SERVER_URL}/configure/preview?id=${configuration.id}`,
     mode: 'payment',
     shipping_address_collection: { allowed_countries: ['DE', 'US'] },
+    ...(demoCustomerId
+      ? { customer: demoCustomerId }
+      : { customer_email: user.email }),
     // In test mode show the test card right above the pay button
     ...(isStripeTestMode
-      ? { custom_text: { submit: { message: TEST_CARD_HINT } } }
+      ? {
+          custom_text: {
+            submit: {
+              message: demoCustomerId ? PREFILLED_HINT : TEST_CARD_HINT,
+            },
+          },
+        }
       : {}),
     metadata: {
       userId: user.id,

@@ -174,11 +174,11 @@ const DesignPreview = ({
                       : 'Klick auf „Bestellen“ und registriere dich kostenlos mit deiner E-Mail-Adresse (oder melde dich an, falls du schon ein Konto hast).'}
                   </li>
                   <li>
-                    Auf der Bezahlseite die Testkarte{' '}
-                    <span className='font-mono font-semibold'>4242 4242 4242 4242</span>{' '}
-                    verwenden, Ablaufdatum beliebig in der Zukunft (z. B.{' '}
-                    <span className='font-mono'>12/34</span>), CVC beliebig (z. B.{' '}
-                    <span className='font-mono'>123</span>), Name und Adresse beliebig.
+                    Auf der Bezahlseite sind Testkarte, Name und Adresse schon
+                    eingetragen, klick einfach auf „Bezahlen“. Falls doch eine
+                    Karte fehlt: <span className='font-mono font-semibold'>4242 4242 4242 4242</span>,
+                    Ablaufdatum <span className='font-mono'>12/34</span>, CVC{' '}
+                    <span className='font-mono'>123</span>.
                   </li>
                   <li>Danach landest du auf der Danke-Seite mit deiner Bestellung.</li>
                 </ol>

@@ -2,7 +2,7 @@
 
 import { BASE_PRICE, PRODUCT_PRICES } from '@/config/products'
 import { db } from '@/db'
-import { stripe } from '@/lib/stripe'
+import { isStripeTestMode, stripe, TEST_CARD_HINT } from '@/lib/stripe'
 import { getKindeServerSession } from '@kinde-oss/kinde-auth-nextjs/server'
 import { Order } from '@prisma/client'
 
@@ -79,6 +79,10 @@ export const createCheckoutSession = async ({
     cancel_url: `${process.env.NEXT_PUBLIC_SERVER_URL}/configure/preview?id=${configuration.id}`,
     mode: 'payment',
     shipping_address_collection: { allowed_countries: ['DE', 'US'] },
+    // In test mode show the test card right above the pay button
+    ...(isStripeTestMode
+      ? { custom_text: { submit: { message: TEST_CARD_HINT } } }
+      : {}),
     metadata: {
       userId: user.id,
       orderId: order.id,

@@ -6,6 +6,8 @@ import Footer from '@/components/Footer'
 import { Toaster } from '@/components/ui/toaster'
 import Providers from '@/components/Providers'
 import { constructMetadata } from '@/lib/utils'
+import DemoNotice from '@/components/DemoNotice'
+import { isStripeTestMode } from '@/lib/stripe'
 
 const recursive = Recursive({ subsets: ['latin'] })
 
@@ -17,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang='en'>
+    <html lang='de'>
       <body className={recursive.className}>
         <Navbar />
 
@@ -29,6 +31,7 @@ export default function RootLayout({
         </main>
 
         <Toaster />
+        <DemoNotice isTestMode={isStripeTestMode} />
       </body>
     </html>
   )

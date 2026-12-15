@@ -35,7 +35,7 @@ export default function Home() {
                 <div className="space-y-2">
                   <li className="flex items-center gap-1.5 text-left">
                     <Check className="h-5 w-5 shrink-0 text-green-600" />
-                    Hchwertiges, langlebiges Material
+                    Hochwertiges, langlebiges Material
                   </li>
                   <li className="flex items-center gap-1.5 text-left">
                     <Check className="h-5 w-5 shrink-0 text-green-600" />5 Jahre

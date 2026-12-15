@@ -4,6 +4,8 @@ import { buttonVariants } from './ui/button'
 import { ArrowRight } from 'lucide-react'
 import { getKindeServerSession } from '@kinde-oss/kinde-auth-nextjs/server'
 
+// Auth routes must be plain <a> tags: next/link prefetches them, and a
+// prefetched /api/auth/logout silently logs the user out again.
 const Navbar = async () => {
   const { getUser } = getKindeServerSession()
   const user = await getUser()
@@ -21,14 +23,14 @@ const Navbar = async () => {
           <div className='h-full flex items-center space-x-4'>
             {user ? (
               <>
-                <Link
+                <a
                   href='/api/auth/logout'
                   className={buttonVariants({
                     size: 'sm',
                     variant: 'ghost',
                   })}>
                   Abmelden
-                </Link>
+                </a>
                 {isAdmin ? (
                   <Link
                     href='/dashboard'
@@ -51,23 +53,23 @@ const Navbar = async () => {
               </>
             ) : (
               <>
-                <Link
+                <a
                   href='/api/auth/register'
                   className={buttonVariants({
                     size: 'sm',
                     variant: 'ghost',
                   })}>
                   Regestrieren
-                </Link>
+                </a>
 
-                <Link
+                <a
                   href='/api/auth/login'
                   className={buttonVariants({
                     size: 'sm',
                     variant: 'ghost',
                   })}>
                   Anmelden
-                </Link>
+                </a>
 
                 <div className='h-8 w-px bg-zinc-200 hidden sm:block' />
 

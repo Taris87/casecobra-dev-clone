@@ -1,4 +1,5 @@
 import { db } from '@/db'
+import { getKindeServerSession } from '@kinde-oss/kinde-auth-nextjs/server'
 import { notFound } from 'next/navigation'
 import DesignPreview from './DesignPreview'
 
@@ -23,7 +24,12 @@ const Page = async ({ searchParams }: PageProps) => {
     return notFound()
   }
 
-  return <DesignPreview configuration={configuration} />
+  const { getUser } = getKindeServerSession()
+  const user = await getUser()
+
+  return (
+    <DesignPreview configuration={configuration} isLoggedIn={!!user?.id} />
+  )
 }
 
 export default Page

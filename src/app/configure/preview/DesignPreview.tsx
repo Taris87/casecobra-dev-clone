@@ -13,14 +13,18 @@ import Confetti from 'react-dom-confetti'
 import { createCheckoutSession } from './actions'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/use-toast'
-import { useKindeBrowserClient } from '@kinde-oss/kinde-auth-nextjs'
 import LoginModal from '@/components/LoginModal'
 
-const DesignPreview = ({ configuration }: { configuration: Configuration }) => {
+const DesignPreview = ({
+  configuration,
+  isLoggedIn,
+}: {
+  configuration: Configuration
+  isLoggedIn: boolean
+}) => {
   const router = useRouter()
   const { toast } = useToast()
   const { id } = configuration
-  const { user, isLoading: isAuthLoading } = useKindeBrowserClient()
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false)
 
   const [showConfetti, setShowConfetti] = useState<boolean>(false)
@@ -58,7 +62,7 @@ const DesignPreview = ({ configuration }: { configuration: Configuration }) => {
   })
 
   const handleCheckout = () => {
-    if (user) {
+    if (isLoggedIn) {
       // create payment session
       createPaymentSession({ configId: id })
     } else {
@@ -162,7 +166,7 @@ const DesignPreview = ({ configuration }: { configuration: Configuration }) => {
               <Button
                 isLoading={isPending}
                 loadingText='Weiterleiten'
-                disabled={isPending || !!isAuthLoading}
+                disabled={isPending}
                 onClick={() => handleCheckout()}
                 className='px-4 sm:px-6 lg:px-8'>
                 Bestellen <ArrowRight className='h-4 w-4 ml-1.5 inline' />

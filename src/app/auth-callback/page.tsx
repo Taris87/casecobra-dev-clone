@@ -22,14 +22,17 @@ const Page = () => {
     retryDelay: 500,
   })
 
-  if (data?.success) {
-    if (configId) {
+  useEffect(() => {
+    if (!data?.success) return
+    // read directly from localStorage so we don't race the state update above
+    const storedId = configId ?? localStorage.getItem('configurationId')
+    if (storedId) {
       localStorage.removeItem('configurationId')
-      router.push(`/configure/preview?id=${configId}`)
+      router.push(`/configure/preview?id=${storedId}`)
     } else {
       router.push('/')
     }
-  }
+  }, [data?.success, configId, router])
 
   return (
     <div className='w-full mt-24 flex justify-center'>

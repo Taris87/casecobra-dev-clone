@@ -1,4 +1,6 @@
-import type { Dispatch, SetStateAction } from 'react'
+'use client'
+
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -17,6 +19,13 @@ const LoginModal = ({
   isOpen: boolean
   setIsOpen: Dispatch<SetStateAction<boolean>>
 }) => {
+  // After login/registration always come back to /auth-callback, which then
+  // sends the user back to their saved configuration.
+  const [redirectUrl, setRedirectUrl] = useState<string | undefined>(undefined)
+  useEffect(() => {
+    setRedirectUrl(`${window.location.origin}/auth-callback`)
+  }, [])
+
   return (
     <Dialog onOpenChange={setIsOpen} open={isOpen}>
       <DialogContent className='absolute z-[9999999]'>
@@ -41,10 +50,14 @@ const LoginModal = ({
         </DialogHeader>
 
         <div className='grid grid-cols-2 gap-6 divide-x divide-gray-200'>
-          <LoginLink className={buttonVariants({ variant: 'outline' })}>
+          <LoginLink
+            postLoginRedirectURL={redirectUrl}
+            className={buttonVariants({ variant: 'outline' })}>
             Anmelden
           </LoginLink>
-          <RegisterLink className={buttonVariants({ variant: 'default' })}>
+          <RegisterLink
+            postLoginRedirectURL={redirectUrl}
+            className={buttonVariants({ variant: 'default' })}>
             Regestrieren
           </RegisterLink>
         </div>

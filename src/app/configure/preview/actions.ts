@@ -64,7 +64,10 @@ export const createCheckoutSession = async ({
 
   const product = await stripe.products.create({
     name: 'Personalisierte Handy hülle',
-    images: [configuration.imageUrl],
+    // show the finished case (frame + colour + design), not the raw upload
+    images: [
+      `${process.env.NEXT_PUBLIC_SERVER_URL}/api/case-image/${configuration.id}`,
+    ],
     default_price_data: {
       currency: 'EUR',
       unit_amount: price,

@@ -1,4 +1,4 @@
-import { db } from '@/db'
+import { markOrderPaidFromSession } from '@/lib/orders'
 import { stripe } from '@/lib/stripe'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
@@ -39,56 +39,37 @@ export async function POST(req: Request) {
         throw new Error('Invalid request metadata')
       }
 
-      const billingAddress = session.customer_details!.address
-      const shippingAddress = session.shipping_details!.address
+      const { order: updatedOrder, alreadyPaid } =
+        await markOrderPaidFromSession(session)
 
-      const updatedOrder = await db.order.update({
-        where: {
-          id: orderId,
-        },
-        data: {
-          isPaid: true,
-          shippingAddress: {
-            create: {
-              name: session.customer_details!.name!,
-              city: shippingAddress!.city!,
-              country: shippingAddress!.country!,
-              postalCode: shippingAddress!.postal_code!,
-              street: shippingAddress!.line1!,
-              state: shippingAddress!.state,
-            },
-          },
-          billingAddress: {
-            create: {
-              name: session.customer_details!.name!,
-              city: billingAddress!.city!,
-              country: billingAddress!.country!,
-              postalCode: billingAddress!.postal_code!,
-              street: billingAddress!.line1!,
-              state: billingAddress!.state,
-            },
-          },
-        },
-      })
+      if (!alreadyPaid) {
+        const shippingAddress =
+          session.shipping_details?.address ?? session.customer_details?.address
 
-      await resend.emails.send({
-        from: 'CaseCobra <hello@joshtriedcoding.com>',
-        to: [event.data.object.customer_details.email],
-        subject: 'Thanks for your order!',
-        react: OrderReceivedEmail({
-          orderId,
-          orderDate: updatedOrder.createdAt.toLocaleDateString(),
-          // @ts-ignore
-          shippingAddress: {
-            name: session.customer_details!.name!,
-            city: shippingAddress!.city!,
-            country: shippingAddress!.country!,
-            postalCode: shippingAddress!.postal_code!,
-            street: shippingAddress!.line1!,
-            state: shippingAddress!.state,
-          },
-        }),
-      })
+        // A failing e-mail must not fail the webhook, otherwise Stripe retries it.
+        try {
+          await resend.emails.send({
+            from: process.env.RESEND_FROM_EMAIL ?? 'CaseCobra <onboarding@resend.dev>',
+            to: [event.data.object.customer_details.email],
+            subject: 'Danke für deine Bestellung!',
+            react: OrderReceivedEmail({
+              orderId,
+              orderDate: updatedOrder.createdAt.toLocaleDateString(),
+              // @ts-ignore
+              shippingAddress: {
+                name: session.customer_details?.name ?? '',
+                city: shippingAddress?.city ?? '',
+                country: shippingAddress?.country ?? '',
+                postalCode: shippingAddress?.postal_code ?? '',
+                street: shippingAddress?.line1 ?? '',
+                state: shippingAddress?.state ?? null,
+              },
+            }),
+          })
+        } catch (mailErr) {
+          console.error('Order e-mail could not be sent', mailErr)
+        }
+      }
     }
 
     return NextResponse.json({ result: event, ok: true })

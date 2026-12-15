@@ -22,9 +22,17 @@ export const createCheckoutSession = async ({
   const { getUser } = getKindeServerSession()
   const user = await getUser()
 
-  if (!user) {
+  if (!user?.id || !user.email) {
     throw new Error('You need to be logged in')
   }
+
+  // Make sure the user exists in our DB, even if the login did not pass
+  // through /auth-callback (otherwise creating the order fails).
+  await db.user.upsert({
+    where: { id: user.id },
+    update: {},
+    create: { id: user.id, email: user.email },
+  })
 
   const { finish, material } = configuration
 
@@ -41,8 +49,6 @@ export const createCheckoutSession = async ({
       configurationId: configuration.id,
     },
   })
-
-  console.log(user.id, configuration.id)
 
   if (existingOrder) {
     order = existingOrder
@@ -66,9 +72,8 @@ export const createCheckoutSession = async ({
   })
 
   const stripeSession = await stripe.checkout.sessions.create({
-    success_url: `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?orderId=${order.id}`,
+    success_url: `${process.env.NEXT_PUBLIC_SERVER_URL}/thank-you?orderId=${order.id}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${process.env.NEXT_PUBLIC_SERVER_URL}/configure/preview?id=${configuration.id}`,
-    payment_method_types: ['card', 'paypal'],
     mode: 'payment',
     shipping_address_collection: { allowed_countries: ['DE', 'US'] },
     metadata: {

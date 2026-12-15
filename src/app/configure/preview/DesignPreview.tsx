@@ -14,6 +14,8 @@ import { createCheckoutSession } from './actions'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/use-toast'
 import LoginModal from '@/components/LoginModal'
+import CopyValue from '@/components/CopyValue'
+import { DEMO_COPY_FIELDS } from '@/config/demo'
 
 const DesignPreview = ({
   configuration,
@@ -174,14 +176,18 @@ const DesignPreview = ({
                       : 'Klick auf „Bestellen“ und registriere dich kostenlos mit deiner E-Mail-Adresse (oder melde dich an, falls du schon ein Konto hast).'}
                   </li>
                   <li>
-                    Auf der Bezahlseite die Testkarte{' '}
-                    <span className='font-mono font-semibold'>4242 4242 4242 4242</span>{' '}
-                    verwenden, Ablaufdatum beliebig in der Zukunft (z. B.{' '}
-                    <span className='font-mono'>12/34</span>), CVC beliebig (z. B.{' '}
-                    <span className='font-mono'>123</span>), Name und Adresse beliebig.
+                    Auf der Bezahlseite sind Testkarte, Name und Adresse schon
+                    eingetragen, klick einfach auf „Bezahlen“. Fehlt etwas, stehen
+                    die Testdaten dort zum Kopieren.
                   </li>
                   <li>Danach landest du auf der Danke-Seite mit deiner Bestellung.</li>
                 </ol>
+                <p className='mt-3 font-semibold'>Testdaten zum Kopieren</p>
+                <div className='mt-1 space-y-1 rounded-md border border-amber-200 bg-white/60 p-3'>
+                  {DEMO_COPY_FIELDS.map(({ label, value }) => (
+                    <CopyValue key={label} label={label} value={value} />
+                  ))}
+                </div>
               </div>
             ) : null}
 

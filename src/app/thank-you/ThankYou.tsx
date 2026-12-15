@@ -11,14 +11,15 @@ import { formatPrice } from '@/lib/utils'
 const ThankYou = () => {
   const searchParams = useSearchParams()
   const orderId = searchParams.get('orderId') || ''
+  const sessionId = searchParams.get('session_id') || undefined
 
   const { data } = useQuery({
-    queryKey: ['get-payment-status'],
-
-    queryFn: async () => await getPaymentStatus({orderId}),
+    queryKey: ['get-payment-status', orderId],
+    queryFn: async () => await getPaymentStatus({ orderId, sessionId }),
     retry: true,
     retryDelay: 500,
-    
+    // "false" means "not paid yet": keep polling until the payment is confirmed
+    refetchInterval: (query) => (query.state.data === false ? 1500 : false),
   })
  
   if (data === undefined) {

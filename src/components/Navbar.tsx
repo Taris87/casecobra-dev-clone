@@ -59,7 +59,7 @@ const Navbar = async () => {
                     size: 'sm',
                     variant: 'ghost',
                   })}>
-                  Regestrieren
+                  Registrieren
                 </a>
 
                 <a

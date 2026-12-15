@@ -18,9 +18,11 @@ import LoginModal from '@/components/LoginModal'
 const DesignPreview = ({
   configuration,
   isLoggedIn,
+  isTestMode,
 }: {
   configuration: Configuration
   isLoggedIn: boolean
+  isTestMode: boolean
 }) => {
   const router = useRouter()
   const { toast } = useToast()
@@ -161,6 +163,27 @@ const DesignPreview = ({
                 </div>
               </div>
             </div>
+
+            {isTestMode ? (
+              <div className='mt-8 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900'>
+                <p className='font-semibold'>Demo-Shop: es wird nichts abgebucht</p>
+                <ol className='mt-2 list-decimal list-inside space-y-1'>
+                  <li>
+                    {isLoggedIn
+                      ? 'Du bist angemeldet, klick einfach auf „Bestellen“.'
+                      : 'Klick auf „Bestellen“ und registriere dich kostenlos mit deiner E-Mail-Adresse (oder melde dich an, falls du schon ein Konto hast).'}
+                  </li>
+                  <li>
+                    Auf der Bezahlseite die Testkarte{' '}
+                    <span className='font-mono font-semibold'>4242 4242 4242 4242</span>{' '}
+                    verwenden, Ablaufdatum beliebig in der Zukunft (z. B.{' '}
+                    <span className='font-mono'>12/34</span>), CVC beliebig (z. B.{' '}
+                    <span className='font-mono'>123</span>), Name und Adresse beliebig.
+                  </li>
+                  <li>Danach landest du auf der Danke-Seite mit deiner Bestellung.</li>
+                </ol>
+              </div>
+            ) : null}
 
             <div className='mt-8 flex justify-end pb-12'>
               <Button

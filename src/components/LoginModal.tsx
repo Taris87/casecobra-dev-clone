@@ -45,8 +45,12 @@ const LoginModal = ({
             <span className='font-medium text-zinc-900'>
               Deine Konfiguration wurde gespeichert!
             </span>{' '}
-            Bitte melde dich an oder erstelle eine Konto, um deinen Einkauf abzuschließen.
+            Bitte melde dich an oder erstelle ein Konto, um deinen Einkauf abzuschließen.
           </DialogDescription>
+          <p className='text-sm text-center text-zinc-600'>
+            Neu hier? Klick auf „Registrieren“ und leg mit deiner E-Mail-Adresse ein kostenloses Konto an.
+            Danach geht es automatisch zurück zu deiner Hülle.
+          </p>
         </DialogHeader>
 
         <div className='grid grid-cols-2 gap-6 divide-x divide-gray-200'>
@@ -58,7 +62,7 @@ const LoginModal = ({
           <RegisterLink
             postLoginRedirectURL={redirectUrl}
             className={buttonVariants({ variant: 'default' })}>
-            Regestrieren
+            Registrieren
           </RegisterLink>
         </div>
       </DialogContent>

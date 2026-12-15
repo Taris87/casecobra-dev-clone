@@ -1,12 +1,13 @@
 import Stripe from 'stripe'
+import { DEMO_CUSTOMER } from '@/config/demo'
 import { stripe } from '@/lib/stripe'
 
 // Sample address used to prefill Stripe Checkout in the demo shop (test mode).
 const DEMO_ADDRESS: Stripe.AddressParam = {
-  line1: 'Musterstraße 1',
-  postal_code: '10115',
-  city: 'Berlin',
-  country: 'DE',
+  line1: DEMO_CUSTOMER.street,
+  postal_code: DEMO_CUSTOMER.postalCode,
+  city: DEMO_CUSTOMER.city,
+  country: DEMO_CUSTOMER.country,
 }
 
 /**

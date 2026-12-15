@@ -2,8 +2,10 @@
 
 import { BASE_PRICE, PRODUCT_PRICES } from '@/config/products'
 import { db } from '@/db'
+import { DEMO_CUSTOMER } from '@/config/demo'
 import { getDemoCustomerId } from '@/lib/demo-checkout'
 import {
+  ADDRESS_HINT,
   isStripeTestMode,
   PREFILLED_HINT,
   stripe,
@@ -87,7 +89,7 @@ export const createCheckoutSession = async ({
     try {
       const name =
         [user.given_name, user.family_name].filter(Boolean).join(' ') ||
-        'Demo Kunde'
+        DEMO_CUSTOMER.name
       demoCustomerId = await getDemoCustomerId({ email: user.email, name })
     } catch (err) {
       console.error('Could not prepare demo customer for Checkout', err)
@@ -102,10 +104,12 @@ export const createCheckoutSession = async ({
     ...(demoCustomerId
       ? { customer: demoCustomerId }
       : { customer_email: user.email }),
-    // In test mode show the test card right above the pay button
+    // In test mode show copyable test data next to the address fields
+    // and right above the pay button
     ...(isStripeTestMode
       ? {
           custom_text: {
+            shipping_address: { message: ADDRESS_HINT },
             submit: {
               message: demoCustomerId ? PREFILLED_HINT : TEST_CARD_HINT,
             },

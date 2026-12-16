@@ -44,7 +44,7 @@ The app runs at [http://localhost:3000](http://localhost:3000).
 
 ## Environment variables
 
-Create a `.env` file in the project root with these keys:
+Copy [`.env.example`](.env.example) to `.env` in the project root and fill in these keys:
 
 | Variable | Purpose |
 | --- | --- |
